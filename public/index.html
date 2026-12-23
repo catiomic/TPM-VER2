@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistem Inventaris Manager</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script type="module" src="/js/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-heading">
+        <p class="eyebrow">PANEL OPERASIONAL</p>
+        <h1>Sistem Inventaris Manager</h1>
+        <p>Catat barang, pantau stok, dan kelola kebutuhan restock.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="form-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DATA BARANG</p>
+            <h2 id="form-title">Tambah barang</h2>
+          </div>
+          <button id="cancel-edit" class="button button-muted" type="button" hidden>Batal edit</button>
+        </div>
+        <form id="item-form" novalidate>
+          <input id="item-id" name="id" type="hidden">
+          <div class="form-grid">
+            <label>Nama barang
+              <input name="name" type="text" maxlength="120" required placeholder="Contoh: Kertas A4">
+              <small class="field-error" data-error="name"></small>
+            </label>
+            <label>Kategori
+              <select name="categoryId" required>
+                <option value="">Pilih kategori</option>
+              </select>
+              <small class="field-error" data-error="categoryId"></small>
+            </label>
+            <label>Jumlah stok
+              <input name="quantity" type="number" min="0" step="1" required>
+              <small class="field-error" data-error="quantity"></small>
+            </label>
+            <label>Satuan
+              <input name="unit" type="text" maxlength="30" required placeholder="pcs, rim, botol">
+              <small class="field-error" data-error="unit"></small>
+            </label>
+            <label>Harga per satuan (Rp)
+              <input name="price" type="number" min="0" step="0.01" required>
+              <small class="field-error" data-error="price"></small>
+            </label>
+            <label>Minimum stok
+              <input name="minimumStock" type="number" min="0" step="1" required>
+              <small class="field-error" data-error="minimumStock"></small>
+            </label>
+            <label class="wide-field">Pemasok
+              <input name="supplier" type="text" maxlength="120" required placeholder="Nama pemasok">
+              <small class="field-error" data-error="supplier"></small>
+            </label>
+          </div>
+          <div class="form-actions">
+            <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            <button id="submit-button" class="button button-primary" type="submit">Simpan barang</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="inventory-title">
+        <div class="section-heading inventory-heading">
+          <div>
+            <p class="eyebrow">RINGKASAN STOK</p>
+            <h2 id="inventory-title">Inventaris</h2>
+          </div>
+          <button id="refresh-button" class="button button-muted" type="button">Muat ulang</button>
+        </div>
+        <p id="list-status" class="list-status" role="status" aria-live="polite">Memuat data dari server...</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Barang</th><th>Kategori</th><th>Stok</th><th>Harga</th><th>Pemasok</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="item-list"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

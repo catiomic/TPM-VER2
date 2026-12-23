@@ -1,0 +1,36 @@
+// Prisma memakai SQLite sebagai database dan menghasilkan Prisma Client untuk Node.js.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Satu kategori dapat memiliki banyak barang.
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items     Item[]
+}
+
+// Setiap barang dimiliki satu kategori melalui categoryId.
+model Item {
+  id          Int      @id @default(autoincrement())
+  name        String
+  quantity    Int      @default(0)
+  unit        String
+  price       Decimal
+  minimumStock Int     @default(0)
+  supplier    String
+  categoryId  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([categoryId])
+  @@index([name])
+}

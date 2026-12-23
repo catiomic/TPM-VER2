@@ -1,0 +1,76 @@
+{
+  "info": {
+    "_postman_id": "f9f2b674-62e7-4b6b-a9f3-aadad69012e1",
+    "name": "Mini Project 2 - Inventory API",
+    "description": "Koleksi request positif dan negatif untuk REST API inventaris. Jalankan server dan seed database lebih dulu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const name = pm.info.requestName;",
+          "let expectedStatus = 200;",
+          "if (name.startsWith('POST')) expectedStatus = 201;",
+          "else if (name.startsWith('DELETE') && !name.includes('NEGATIVE')) expectedStatus = 204;",
+          "else if (name.includes('NEGATIVE - missing')) expectedStatus = 404;",
+          "else if (name.includes('NEGATIVE')) expectedStatus = 400;",
+          "pm.test(`HTTP status is ${expectedStatus}`, () => pm.response.to.have.status(expectedStatus));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "itemId", "value": "1" },
+    { "key": "newItemId", "value": "1" },
+    { "key": "newCategoryId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Items",
+      "item": [
+        { "name": "GET all items with category relation", "request": { "method": "GET", "url": "{{baseUrl}}/items" } },
+        { "name": "GET item by ID", "request": { "method": "GET", "url": "{{baseUrl}}/items/{{itemId}}" } },
+        {
+          "name": "POST create item",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created with 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "if (body.data?.id) pm.collectionVariables.set('newItemId', body.data.id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Barang API Baru\",\n  \"quantity\": 12,\n  \"unit\": \"pcs\",\n  \"price\": 15000,\n  \"minimumStock\": 3,\n  \"supplier\": \"Pemasok Uji\",\n  \"categoryId\": 1\n}" },
+            "url": "{{baseUrl}}/items"
+          }
+        },
+        { "name": "PUT update created item", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Barang API Diperbarui\",\n  \"quantity\": 18,\n  \"unit\": \"pcs\",\n  \"price\": 17500,\n  \"minimumStock\": 4,\n  \"supplier\": \"Pemasok Uji\",\n  \"categoryId\": 1\n}" }, "url": "{{baseUrl}}/items/{{newItemId}}" } },
+        { "name": "DELETE created item", "request": { "method": "DELETE", "url": "{{baseUrl}}/items/{{newItemId}}" } },
+        { "name": "NEGATIVE - invalid item ID returns 400", "request": { "method": "GET", "url": "{{baseUrl}}/items/abc" } },
+        { "name": "NEGATIVE - missing item returns 404", "request": { "method": "GET", "url": "{{baseUrl}}/items/999999" } },
+        { "name": "NEGATIVE - invalid item body returns 400", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"quantity\": -1,\n  \"unit\": \"\",\n  \"price\": -10,\n  \"minimumStock\": -1,\n  \"supplier\": \"\",\n  \"categoryId\": 0\n}" }, "url": "{{baseUrl}}/items" } }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        { "name": "GET all categories with item counts", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "GET category detail with items", "request": { "method": "GET", "url": "{{baseUrl}}/categories/1" } },
+        {
+          "name": "POST create category",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created with 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "if (body.data?.id) pm.collectionVariables.set('newCategoryId', body.data.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Kategori Uji API\"\n}" }, "url": "{{baseUrl}}/categories" }
+        },
+        { "name": "PUT update created category", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Kategori Uji Diperbarui\"\n}" }, "url": "{{baseUrl}}/categories/{{newCategoryId}}" } },
+        { "name": "DELETE created category", "request": { "method": "DELETE", "url": "{{baseUrl}}/categories/{{newCategoryId}}" } },
+        { "name": "NEGATIVE - missing category returns 404", "request": { "method": "GET", "url": "{{baseUrl}}/categories/999999" } },
+        { "name": "NEGATIVE - empty category name returns 400", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"   \"\n}" }, "url": "{{baseUrl}}/categories" } },
+        { "name": "NEGATIVE - category in use cannot be deleted", "request": { "method": "DELETE", "url": "{{baseUrl}}/categories/1" } }
+      ]
+    }
+  ]
+}
